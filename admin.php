@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/lib.php';
+if (!is_file(__DIR__ . '/config.php')) { http_response_code(404); exit('Not found'); } // admin is off until config.php exists
 require __DIR__ . '/config.php';
 header("Content-Security-Policy: default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 header('X-Content-Type-Options: nosniff'); header('Referrer-Policy: no-referrer'); header('Cache-Control: no-store');

@@ -129,7 +129,7 @@ th:nth-child(1){width:32%}
  <div class="three"><div><h3>Deals</h3><p class="m">From company and government releases and news outlets. Checked by hand, unless marked “Headline”.</p></div><div><h3>Headlines</h3><p class="m">Read automatically from ten publishers. Clear company deals join the deal list.</p></div><div><h3>Official figures</h3><p class="m">Money that has actually arrived, counted by the Government of India (DPIIT).</p></div></div>
  <h3 style="margin-top:44px">Who reported the deals</h3><p class="m s">Choose a name to see its deals.</p><div class="pubs" id="pubs"></div>
 <p class="src"><b>Conversions:</b> rupees, euros and pounds use the published dollar figure, or the exchange rate around the announcement date. Some deals may include an Indian partner's share.</p></div></section>
-</main><footer><div class="w know"><div><h2>Please note</h2><ul><li>Deal amounts are announced plans, not money received.</li><li>Deals marked “Headline” are added automatically and not yet checked.</li><li>This is not every deal. Please open the source before you rely on a figure.</li></ul></div><div><h2>Sources</h2><ul><li>Deals: company and government releases, and news outlets.</li><li>Official figures: Government of India (DPIIT).</li><li>Every deal links to its source. <a href="#sources">See all sources</a></li></ul></div></div><div class="w"><span id="foot"></span><a href="admin.php" id="adm" hidden>Admin</a></div></footer><div id="tip" hidden></div>
+</main><footer><div class="w know"><div><h2>Please note</h2><ul><li>Deal amounts are announced plans, not money received.</li><li>Deals marked “Headline” are added automatically and not yet checked.</li><li>This is not every deal. Please open the source before you rely on a figure.</li></ul></div><div><h2>Sources</h2><ul><li>Deals: company and government releases, and news outlets.</li><li>Official figures: Government of India (DPIIT).</li><li>Every deal links to its source. <a href="#sources">See all sources</a></li></ul></div></div><div class="w"><span id="foot"></span></div></footer><div id="tip" hidden></div>
 <script src="data.js"></script><script src="map.js"></script><script>if(self===top&&location.protocol.startsWith('http'))document.write('<script src="deals.php"><\/script>')</script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -264,7 +264,7 @@ tour(a)}}
 // Live headlines: only when the page runs on a website with refresh.php beside it.
 if(live){
  const S={get:()=>{try{return +localStorage.seenNews||0}catch{return 0}},set:v=>{try{localStorage.seenNews=v}catch{}}};
- const seen=S.get();let news=[],shown=12,first=null,now=0,checked=0,at=0,next=0;$('nn').hidden=$('adm').hidden=false;const again=()=>{try{sessionStorage.keep=JSON.stringify(val())}catch{}location.reload()};
+ const seen=S.get();let news=[],shown=12,first=null,now=0,checked=0,at=0,next=0;$('nn').hidden=false;const again=()=>{try{sessionStorage.keep=JSON.stringify(val())}catch{}location.reload()};
  const ago=s=>s<60?'just now':s<3600?`${Math.floor(s/60)} min ago`:s<86400?`${Math.floor(s/3600)} h ago`:`${Math.floor(s/86400)} d ago`;
  const clock=()=>now+(Date.now()-at)/1000;
  const line=x=>{if(checked){$('upd').textContent=`Updated ${stamp(checked)}`;foot(stamp(checked))}if(checked)$('ns').textContent=(x||'')+`News checked ${ago(clock()-checked)}`};

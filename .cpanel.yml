@@ -1,0 +1,10 @@
+---
+# cPanel > Git Version Control > "Deploy HEAD Commit".
+# Copies the app into public_html/pravah only. Nothing else there is touched,
+# and config.php and the private folder on the server are left alone.
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/pravah
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp index.html data.js map.js admin.css admin.js app.webmanifest icon-180.png icon-192.png icon-512.png $DEPLOYPATH/
+    - /bin/cp lib.php refresh.php deals.php cron.php admin.php config.sample.php $DEPLOYPATH/

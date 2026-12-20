@@ -14,7 +14,13 @@ Needs PHP 8 with the curl and mbstring extensions. There is no build step.
 
 ## Put it on a website
 
-1. Upload everything except `.git` and `private`.
+In cPanel > Git Version Control, clone this repository to `repositories/pravah`, then use **Pull or Deploy** > **Deploy HEAD Commit**. `.cpanel.yml` copies the app to `public_html/pravah`. To update later: **Update from Remote**, then **Deploy HEAD Commit**.
+
+### Optional: email alerts
+
+The admin page is off until you do this.
+
+1. On the server, copy `config.sample.php` to `config.php` and set your own setup code.
 2. Open `admin.php`, enter the setup code and choose a password. Set your alert rules there.
 3. Add an hourly cron job: `0 * * * * php /path/to/cron.php`. It acts only at the two times set on the admin page.
 
