@@ -1,0 +1,5 @@
+# Admin setup code
+config.php
+# Password hash, email address, alerts and saved news
+private/
+.DS_Store
