@@ -41,9 +41,9 @@ h1:focus,h2:focus{outline:0;box-shadow:none}
 footer{border-top:1px solid var(--line);padding-block:22px max(22px,env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}footer .know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;color:var(--ink);font-size:15px;padding-bottom:22px}.know h2{font-size:18px;letter-spacing:0}.know ul{margin:8px 0 0;padding-left:18px}.know li{margin:4px 0}
 footer .w:not(.know){display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-between}
 #rf{background:var(--key);color:#101418;border-color:#101418;padding:0 22px;font-size:16px}#rf:disabled{opacity:.6;cursor:wait}
-#nl{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
-#nl li{border-top:1px solid var(--line);padding:14px 0}#nl a{font-weight:600;text-decoration:none}#nl a:hover{text-decoration:underline}
-#nl small{display:block;font-size:13px;color:var(--mute);margin-top:4px}#nl mark{background:var(--key);color:#101418;font-weight:700;font-size:13px;padding:1px 7px;border-radius:3px;margin-right:8px}
+#nl,.nl{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+#nl li,.nl li{border-top:1px solid var(--line);padding:14px 0}#nl a,.nl a{font-weight:600;text-decoration:none}#nl a:hover,.nl a:hover{text-decoration:underline}
+#nl small,.nl small{display:block;font-size:13px;color:var(--mute);margin-top:4px}#nl mark{background:var(--key);color:#101418;font-weight:700;font-size:13px;padding:1px 7px;border-radius:3px;margin-right:8px}
 .cols{display:flex;align-items:flex-end;gap:14px;height:300px;border-bottom:1px solid var(--mute)}
 .cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-weight:700}
 .cols i{display:block;width:100%;max-width:64px;background:var(--bar);border-radius:4px 4px 0 0}
@@ -85,7 +85,7 @@ th:nth-child(1){width:32%}
 #tip b{display:block;font-size:15px}
 @media(max-width:1000px){header .w{flex-wrap:wrap;padding-top:10px}header b{width:100%}#upd{margin-right:auto;text-align:left}nav{order:9;width:100%}nav a{padding:12px 0}.pubs{columns:2}}
 @media(max-width:960px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.three{gap:24px}}
-@media(max-width:720px){footer .know{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}.pubs{columns:1}#nl,.year,.note{grid-template-columns:minmax(0,1fr)}.kpis,.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{height:220px}.result{padding:20px 16px}}
+@media(max-width:720px){footer .know{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}.pubs{columns:1}#nl,.nl,.year,.note{grid-template-columns:minmax(0,1fr)}.kpis,.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{height:220px}.result{padding:20px 16px}}
 @media(max-width:680px){.three{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){thead{display:none}tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-block:14px;border-bottom:1px solid var(--line)}td{border:0;padding:0}td:nth-child(1){grid-row:1}td:nth-child(2){grid-column:2;grid-row:1;text-align:right}td:nth-child(n+3){grid-column:1/-1}}
 @media print{.filters,.row,header,#map,button:not(.b){display:none!important}.tool,.off{background:#fff;color:#101418;--ink:#101418;--mute:#56606a;--bar:#34495c}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr,.three>div{break-inside:avoid}:root{color-scheme:light}}
@@ -93,7 +93,7 @@ th:nth-child(1){width:32%}
 </style>
 <script>if(self===top&&location.protocol.startsWith('http'))document.write('<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pravah"><meta name="apple-mobile-web-app-status-bar-style" content="black">')</script></head><body>
 <header><div class="w"><b>Pravah<small>Foreign investment flowing into India</small></b>
-<nav aria-label="Pages"><a href="#overview">Overview</a><a href="#explore">Explore</a><a href="#deals">Deals</a><a href="#news" id="nn" hidden>News</a><a href="#official">Official figures</a><a href="#sources">Sources</a></nav>
+<nav aria-label="Pages"><a href="#overview">Overview</a><a href="#explore">Explore</a><a href="#deals">Deals</a><a href="#mid">$50M–$300M</a><a href="#news" id="nn" hidden>News</a><a href="#official">Official figures</a><a href="#sources">Sources</a></nav>
 <a id="bell" href="admin.php" hidden></a><span id="upd" role="status"></span><button id="rf" hidden>Refresh</button></div></header>
 <main>
 <section class="v stage" data-v="overview"><div class="w">
@@ -121,6 +121,10 @@ th:nth-child(1){width:32%}
 </div></section>
 <section class="v list" data-v="deals"><div class="w"><div class="top"><h2 id="lt"></h2><label for="sort" style="width:190px">Sort by<select id="sort"><option value="usd">Largest first</option><option value="date">Newest first</option><option value="co">Company name</option></select></label></div>
  <table><thead><tr><th>Company and plan</th><th>Value, US$</th><th>From</th><th>Location</th><th>Status</th><th>Source</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="v page" data-v="mid"><div class="w"><div class="top"><div><h1 tabindex="-1">Deals of $50 million to $300 million</h1><p class="m" style="margin-top:8px;max-width:68ch">Mid-sized foreign investments into India, by announced deal value. New ones in this range are emailed at the two daily check times, and only when something new has come in.</p></div><label for="mper" style="width:190px">Period<select id="mper"><option value="90">Last 90 days</option><option value="180">Last 6 months</option><option value="365">Last 12 months</option><option value="">All since 2023</option></select></label></div>
+ <h2 id="msay" style="margin-top:24px"></h2>
+ <table><thead><tr><th>Company and plan</th><th>Value, US$</th><th>From</th><th>Location</th><th>Status</th><th>Source</th></tr></thead><tbody id="mtb"></tbody></table>
+ <div id="mhw" hidden><h2 style="margin-top:44px">Headlines in this range, not yet checked</h2><p class="m s" style="margin-top:6px">From the last 14 days. They name an amount in the range but not yet a clear deal.</p><ul id="mnl" class="nl"></ul></div></div></section>
 <section class="v page" data-v="news"><div class="w"><div class="top"><div><h1 tabindex="-1">Latest headlines</h1><p class="m" style="margin-top:8px;max-width:68ch">Foreign investment stories from the last 14 days, picked automatically. When a headline names a foreign company, a firm plan and an amount, it joins the deal list and totals, marked as not yet checked. The rest appear only here.</p></div><p class="m s" id="ns" role="status"></p></div><ul id="nl"></ul><button id="more" style="margin-top:16px" hidden></button><p class="src"><b>Where this comes from:</b> the public news feeds of Business Standard, The Economic Times, Mint, BusinessLine, The Hindu, The Indian Express, CNBC-TV18, Telangana Today, The Hans India and DatacenterDynamics. Each headline opens the original article.</p></div></section>
 <section class="v off" data-v="official"><div class="w"><div class="top"><div><h1 tabindex="-1">What has officially arrived</h1><p class="m" style="margin-top:8px;max-width:64ch">Government figures for equity received, in US$ billions. They are not affected by the filters on other pages.</p></div><div class="row"><button id="pl" aria-pressed="true">April to September 2026</button><button id="pf" aria-pressed="false">Year to March 2026</button></div></div>
  <div class="year"><div><div class="cols" id="cols"></div><div class="lab" id="lab"></div></div><div><h3>Official inflows are up 20% this year</h3><p class="m">$42.3B arrived between April and September 2026, up from $35.2B in the same months of 2025. The last full year brought $58.8B, 18% more than the year before.</p><p class="m s" style="margin-top:12px">First three bars are years from April to March. The last two are six months each. September 2026 is the latest month published, so no official figure covers the full 90 days yet.</p></div></div><div class="three" id="offb"></div>
@@ -208,7 +212,7 @@ document.addEventListener('pointermove',e=>{const b=e.target.closest?.('[data-ti
 document.addEventListener('focusin',e=>{if(e.target.matches('[data-tip]:focus-visible')){const r=e.target.getBoundingClientRect();tip(e.target,r.left,r.bottom)}else $('tip').hidden=true});
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({...val(),view}));
 // Pages
-const V=['overview','explore','deals','news','official','sources'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,live=self===top&&location.protocol.startsWith('http');let view='',wake=()=>{};
+const V=['overview','explore','deals','mid','news','official','sources'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,live=self===top&&location.protocol.startsWith('http');let view='',wake=()=>{};
 const page=(p,move)=>{if(!V.includes(p)||(p==='news'&&!live))p='overview';if(p===view)return;view=p;
  document.querySelectorAll('.v').forEach(s=>s.classList.toggle('in',s.dataset.v.split(' ').includes(p)));
  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+p;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&move)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.offsetLeft-16})});
@@ -217,6 +221,14 @@ const page=(p,move)=>{if(!V.includes(p)||(p==='news'&&!live))p='overview';if(p==
 const to=p=>{try{history.pushState(null,'','#'+p)}catch{}page(p,true)};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();to(a.hash.slice(1))}});
 addEventListener('popstate',()=>page(location.hash.slice(1),true));
+// Deals of $50M to $300M (inclusive). MID matches the range in lib.php.
+const MID=[50,300],inMid=u=>u>=MID[0]&&u<=MID[1];let midNews=[];
+const drawMid=()=>{const p=$('mper').value,a=DEALS.filter(d=>inMid(d.usd)&&(!p||when(d)>=since(+p))).sort((x,y)=>y.date.localeCompare(x.date)||y.usd-x.usd);
+ $('msay').textContent=a.length?`${a.length} ${a.length>1?'deals':'deal'} worth ${money(sum(a))} in total`:'No deals in this range for this period';
+ $('mtb').innerHTML=a.map(d=>`<tr><td><strong>${esc(d.co)}</strong><small>${esc(d.what)}</small></td><td><span class="n">${money(d.usd)}</span>${d.orig?`<small>${esc(d.orig)}</small>`:''}</td><td>${esc(d.country)}<small>${esc(d.ind)}</small></td><td>${esc(d.place)}</td><td>${esc(d.stage)}<small>${mon(d.date)}</small></td><td><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.pub)}</a><small>${d.src==='Headline'?'Headline, not yet checked':d.src}</small></td></tr>`).join('');
+ const urls=new Set(DEALS.map(d=>d.url)),h=midNews.filter(n=>n.usd&&inMid(n.usd)&&!urls.has(n.url));$('mhw').hidden=!h.length;
+ $('mnl').innerHTML=h.map(n=>`<li><a href="${/^https?:/i.test(n.url)?esc(n.url):'#'}" target="_blank" rel="noopener">${esc(n.title)}</a><small>${[n.source,n.country==='Foreign'?'':n.country,n.place||'','about '+money(n.usd)].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')};
+$('mper').oninput=drawMid;drawMid();
 // Where the data comes from
 const credit=a=>{const o=a.filter(d=>d.src==='Official').length,c={};a.forEach(d=>c[d.pub]=(c[d.pub]||0)+1);const n=Object.entries(c).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
  return a.length?`<b>Where this comes from:</b> ${a.length-o} from news outlets and ${o} from governments or companies directly. Sources include ${n.slice(0,4).map(esc).join(', ')}. <a href="#sources">See all sources</a>`:''};
@@ -275,7 +287,7 @@ if(live){
    const t=d.ok?await d.text():first;if(first&&t&&t!==first){again();return}first??=t;
    if(!a.ok)throw 0;const j=await a.json();if(!j.checked)throw 0;if(j.deals&&typeof AUTO!=='undefined'&&j.deals!==AUTO.id&&sessionStorage.tried!==j.deals){sessionStorage.tried=j.deals;again();return}
    const old=new Set(news.map(n=>n.url)),add=j.items.filter(n=>!old.has(n.url)).length;
-   news=j.items;next=j.next||0;if('unread'in j){$('bell').hidden=false;$('bell').textContent=j.unread?`${j.unread} new ${j.unread>1?'alerts':'alert'}`:'Alerts'}const fresh=seen?news.filter(n=>(n.found||n.time)>seen).length:0;$('nn').textContent=fresh?`News (${fresh} new)`:'News';now=j.now;checked=j.checked;at=Date.now();show();line(click?(add?`${add} new. `:'No new headlines. '):'');S.set(now);
+   news=j.items;midNews=news;drawMid();next=j.next||0;if('unread'in j){$('bell').hidden=false;$('bell').textContent=j.unread?`${j.unread} new ${j.unread>1?'alerts':'alert'}`:'Alerts'}const fresh=seen?news.filter(n=>(n.found||n.time)>seen).length:0;$('nn').textContent=fresh?`News (${fresh} new)`:'News';now=j.now;checked=j.checked;at=Date.now();show();line(click?(add?`${add} new. `:'No new headlines. '):'');S.set(now);
   }catch{$('upd').textContent=checked?`Update failed. Last updated ${stamp(checked)}`:'Update failed';$('ns').textContent='Could not reach the news just now. '+(news.length?'Showing the last headlines.':'Try again in a few minutes.')}
   b.disabled=false;b.textContent=click&&checked?'Up to date':'Refresh';if(click)setTimeout(()=>b.textContent='Refresh',2500)};
  $('rf').hidden=false;$('rf').onclick=()=>go(true);$('more').onclick=()=>{shown=news.length;show()};

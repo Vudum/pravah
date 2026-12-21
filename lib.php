@@ -225,7 +225,12 @@ function get_auto(): array {
 }
 
 // ---------- Notifications ----------
-const RULES = ['news'=>true, 'deals'=>true, 'home'=>true, 'mail'=>true, 'email'=>'', 'from'=>'', 'countries'=>[], 'min'=>0, 'noamount'=>true, 'include'=>'', 'exclude'=>'', 'times'=>['09:00', '18:00'], 'tz'=>'America/Chicago'];
+// The $50M to $300M list: its own recipients, the same two check times. MID matches the range in index.html.
+const MID = [50, 300]; // US$ millions, both ends included
+function in_mid(array $x): bool { return $x['usd'] && $x['usd'] >= MID[0] && $x['usd'] <= MID[1]; }
+// Comma-separated addresses, the valid ones only.
+function addresses(string $s): array { return array_values(array_unique(array_filter(array_map('trim', explode(',', $s)), fn($a) => filter_var($a, FILTER_VALIDATE_EMAIL)))); }
+const RULES = ['mid'=>false, 'mid_to'=>'', 'news'=>true, 'deals'=>true, 'home'=>true, 'mail'=>true, 'email'=>'', 'from'=>'', 'countries'=>[], 'min'=>0, 'noamount'=>true, 'include'=>'', 'exclude'=>'', 'times'=>['09:00', '18:00'], 'tz'=>'America/Chicago'];
 function rules(): array { return array_merge(RULES, store_read('rules')); }
 
 function wanted(array $x, array $r): bool {
@@ -255,13 +260,22 @@ function slots(array $r, int $now): array {
 
 function usd_text(?int $m): string { return !$m ? '' : ($m >= 1000 ? '$' . rtrim(rtrim(number_format($m / 1000, 1, '.', ''), '0'), '.') . 'B' : '$' . $m . 'M'); }
 
-function send_mail(array $r, string $subject, string $body): bool {
-  if (!filter_var($r['email'], FILTER_VALIDATE_EMAIL) || !filter_var($r['from'], FILTER_VALIDATE_EMAIL)) return false;
+// $to: a list of addresses; the admin's own address when left out.
+function send_mail(array $r, string $subject, string $body, ?array $to = null): bool {
+  $to ??= filter_var($r['email'], FILTER_VALIDATE_EMAIL) ? [$r['email']] : [];
+  if (!$to || !filter_var($r['from'], FILTER_VALIDATE_EMAIL)) return false;
   $h = ['From'=>'Pravah alerts <' . $r['from'] . '>', 'MIME-Version'=>'1.0', 'Content-Type'=>'text/plain; charset=UTF-8', 'Content-Transfer-Encoding'=>'base64'];
-  return @mail($r['email'], '=?UTF-8?B?' . base64_encode($subject) . '?=', chunk_split(base64_encode($body)), $h);
+  return @mail(implode(', ', $to), '=?UTF-8?B?' . base64_encode($subject) . '?=', chunk_split(base64_encode($body)), $h);
 }
 
-// Runs at each scheduled time. Sends one notification with everything new, or nothing. Never more than two a day.
+function mail_body(array $items, string $foot): string {
+  $b = '';
+  foreach ($items as $x) $b .= ($x['kind'] === 'deal' ? '[Checked deal] ' : '[Headline, not checked] ') . $x['title'] . "\n" . implode(', ', array_filter([$x['country'] === 'Foreign' ? '' : $x['country'], $x['place'] ?? '', usd_text($x['usd'])])) . "\nSource: {$x['source']}\n{$x['url']}\n\n";
+  return $b . $foot;
+}
+
+// Runs at each scheduled time. For the admin, and separately for the $50M to $300M list:
+// one notification with everything new, or nothing at all. Never more than two a day each.
 function run_due(?int $now = null, ?callable $news = null): string {
   $now ??= time();
   if (!store_read('admin')) return 'The admin page has not been set up yet.';
@@ -271,34 +285,44 @@ function run_due(?int $now = null, ?callable $news = null): string {
     $n = $news ? $news() : get_news();
     if (!$n['ok']) return 'The news feeds could not be reached. It will try again.';
     $items = array_merge(array_map(fn($x) => $x + ['kind'=>'deal'], get_deals()), array_map(fn($x) => $x + ['kind'=>'news'], $n['items']));
-    $seen = $st['seen'] ?? []; $first = !isset($st['seen']); $new = []; $fresh = [];
+    $seen = $st['seen'] ?? []; $first = !isset($st['seen']); $unseen = []; $fresh = [];
     foreach ($items as $x) {
       $known = false;
       foreach (keys_of($x) as $k) { if (isset($seen[$k]) || isset($fresh[$k])) $known = true; $fresh[$k] = $now; }
-      if (!$known && !$first && wanted($x, $r)) $new[] = $x;
+      if (!$known && !$first) $unseen[] = $x;
     }
+    $new = array_values(array_filter($unseen, fn($x) => wanted($x, $r)));
+    $to = $r['mid'] ? addresses($r['mid_to']) : [];
+    $mid = $to ? array_values(array_filter($unseen, 'in_mid')) : [];
     $day = (new DateTimeImmutable("@$now"))->setTimezone(new DateTimeZone($r['tz']))->format('Y-m-d');
-    $sent = ($st['day'] ?? '') === $day ? $st['sent'] : 0;
-    if ($new && $sent >= 2) return 'Two notifications were already sent today. New items wait until tomorrow.';
+    $today = ($st['day'] ?? '') === $day;
+    $sent = $today ? $st['sent'] : 0; $msent = $today ? ($st['mid_sent'] ?? 0) : 0;
+    if (($new && $sent >= 2) || ($mid && $msent >= 2)) return 'Two notifications were already sent today. New items wait until tomorrow.';
     $seen = array_filter($fresh + $seen, fn($t) => $t > $now - 60 * 86400);
-    $st = ['slot'=>$slot, 'seen'=>$seen, 'day'=>$day, 'sent'=>$sent + ($new && ($r['home'] || $r['mail']) ? 1 : 0), 'last'=>$now] ;
+    $st = ['slot'=>$slot, 'seen'=>$seen, 'day'=>$day, 'sent'=>$sent + ($new && ($r['home'] || $r['mail']) ? 1 : 0), 'mid_sent'=>$msent + ($mid ? 1 : 0), 'last'=>$now, 'mid_last'=>$st['mid_last'] ?? null];
     // Saved before sending, so a crash can never cause the same alert twice.
     if (!store_write('state', $st)) return 'Could not save to the private folder. Check that it is writable.';
     if ($first) return 'First check done. You will hear about anything new from now on.';
-    if (!$new || (!$r['home'] && !$r['mail'])) return 'Checked. Nothing new that matches your rules.';
+    $out = [];
+    if ($mid) {
+      $c = count($mid);
+      $ok = send_mail($r, $c === 1 ? 'New India deal, $50M to $300M: ' . mb_strimwidth($mid[0]['title'], 0, 80, '…') : "$c new India deals, \$50M to \$300M",
+        mail_body($mid, "Foreign investments into India worth US\$50 million to \$300 million, new since the last email.\nYou get at most two of these a day, and none when nothing new has come in.\n"), $to);
+      $st['mid_last'] = ['time'=>$now, 'count'=>$c, 'mail'=>$ok ? 'sent' : 'failed']; store_write('state', $st);
+      $out[] = "\$50M to \$300M list: $c new, email " . ($ok ? 'sent' : 'failed') . '.';
+    }
+    if (!$new || (!$r['home'] && !$r['mail'])) return implode(' ', $out ?: ['Checked. Nothing new that matches your rules.']);
     $c = count($new); $mail = '';
     if ($r['mail']) {
       $subject = $c === 1 ? 'New India investment: ' . mb_strimwidth($new[0]['title'], 0, 90, '…') : "$c new India investment updates";
-      $b = '';
-      foreach ($new as $x) $b .= ($x['kind'] === 'deal' ? '[Checked deal] ' : '[Headline, not checked] ') . $x['title'] . "\n" . implode(', ', array_filter([$x['country'] === 'Foreign' ? '' : $x['country'], $x['place'] ?? '', usd_text($x['usd'])])) . "\nSource: {$x['source']}\n{$x['url']}\n\n";
-      $mail = send_mail($r, $subject, $b . "You get at most two of these a day. Change what is sent on your admin page.\n") ? 'sent' : 'failed';
+      $mail = send_mail($r, $subject, mail_body($new, "You get at most two of these a day. Change what is sent on your admin page.\n")) ? 'sent' : 'failed';
     }
     if ($r['home'] || $mail === 'failed') locked('inbox', function () use ($now, $new, $mail) {
       $in = store_read('inbox');
       array_unshift($in, ['id'=>bin2hex(random_bytes(6)), 'time'=>$now, 'read'=>false, 'mail'=>$mail, 'items'=>array_map(fn($x) => array_intersect_key($x, array_flip(['kind','title','country','place','usd','source','url'])), $new)]);
       store_write('inbox', array_slice($in, 0, 100));
     });
-    return "Notification made with $c new " . ($c === 1 ? 'item' : 'items') . ($mail ? ", email $mail." : '.');
+    return trim("Notification made with $c new " . ($c === 1 ? 'item' : 'items') . ($mail ? ", email $mail." : '.') . ' ' . implode(' ', $out));
   });
 }
 

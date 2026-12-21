@@ -47,14 +47,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   elseif ($do === 'test') {
     $ok = send_mail(rules(), 'Test alert from Pravah', "Email alerts are working.\n");
     $go($ok ? 'Test email handed to the mail server for ' . rules()['email'] . '. Check your inbox and spam folder.' : 'This server could not send the email. Check both addresses. Email usually works only on the web hosting, not on your own computer.', '?tab=rules');
+  } elseif ($do === 'testmid') {
+    $to = addresses(rules()['mid_to']);
+    $ok = $to && send_mail(rules(), 'Test from Pravah: deals of $50M to $300M', "Email alerts for India deals of US\$50 million to \$300 million are working.\nYou will get at most two a day, and only when new deals come in.\n", $to);
+    $go($ok ? 'Test email handed to the mail server for ' . implode(', ', $to) . '.' : 'Could not send. Save a valid address for the $50M to $300M list first. Email usually works only on the web hosting.', '?tab=rules');
   } elseif ($do === 'rules') {
     $times = array_map($post, ['t1', 't2']); sort($times);
     $c = array_values(array_filter((array) ($_POST['countries'] ?? []), fn($x) => is_string($x) && strlen($x) < 60));
     $n = ['news'=>isset($_POST['news']), 'deals'=>isset($_POST['deals']), 'home'=>isset($_POST['home']), 'mail'=>isset($_POST['mail']), 'email'=>$post('email'), 'from'=>$post('from'), 'countries'=>$c,
-      'min'=>max(0, (int) $post('min')), 'noamount'=>isset($_POST['noamount']), 'include'=>mb_substr($post('include'), 0, 300), 'exclude'=>mb_substr($post('exclude'), 0, 300), 'times'=>$times, 'tz'=>$post('tz')];
+      'min'=>max(0, (int) $post('min')), 'noamount'=>isset($_POST['noamount']), 'include'=>mb_substr($post('include'), 0, 300), 'exclude'=>mb_substr($post('exclude'), 0, 300), 'times'=>$times, 'tz'=>$post('tz'), 'mid'=>isset($_POST['mid']), 'mid_to'=>mb_substr($post('mid_to'), 0, 500)];
+    $bad = array_filter(array_map('trim', explode(',', $n['mid_to'])), fn($a) => $a !== '' && !filter_var($a, FILTER_VALIDATE_EMAIL));
     if (array_filter($times, fn($t) => !preg_match('~^([01]\d|2[0-3]):[0-5]\d$~', $t)) || $times[0] === $times[1]) $err = 'Choose two different check times.';
     elseif (!in_array($n['tz'], DateTimeZone::listIdentifiers(), true)) $err = 'Choose a time zone from the list.';
     elseif ($n['mail'] && (!filter_var($n['email'], FILTER_VALIDATE_EMAIL) || !filter_var($n['from'], FILTER_VALIDATE_EMAIL))) $err = 'Enter valid email addresses, or turn email off.';
+    elseif ($bad) $err = 'Check these addresses for the $50M to $300M list: ' . implode(', ', $bad);
+    elseif ($n['mid'] && (!addresses($n['mid_to']) || !filter_var($n['from'], FILTER_VALIDATE_EMAIL))) $err = 'The $50M to $300M list needs at least one address to send to, and a valid Send from address.';
     elseif (!store_write('rules', $n)) $err = 'Could not save. Check that the private folder is writable.';
     else $go('Your rules are saved.', '?tab=rules');
   }
@@ -99,8 +106,9 @@ $countries = array_unique(array_merge(array_keys(COUNTRIES), array_column(get_de
 <fieldset><legend>Size</legend><label>Smallest deal, US$ millions<input type="number" name="min" min="0" max="1000000" value="<?= $e($r['min']) ?>"></label><?= $ck('noamount', 'Include items that give no amount') ?></fieldset>
 <fieldset><legend>Words</legend><label>Must contain one of these<input name="include" value="<?= $e($r['include']) ?>" placeholder="data centre, Hyderabad"><small>Separate with commas. Leave empty for everything.</small></label><label>Never send if it contains<input name="exclude" value="<?= $e($r['exclude']) ?>" placeholder="airline, hotel"></label></fieldset>
 <fieldset class="wide"><legend>Countries</legend><p class="m">Choose none to hear about every country. If you choose some, headlines that name no country are left out.</p><div class="cs"><?php foreach ($countries as $c): ?><label class="ck"><input type="checkbox" name="countries[]" value="<?= $e($c) ?>"<?= in_array($c, $r['countries'], true) ? ' checked' : '' ?>> <?= $e($c) ?></label><?php endforeach ?></div></fieldset>
+<fieldset class="wide"><legend>Deals of $50M to $300M, a separate email</legend><p class="m">Sent at the same two check times, only when a new deal or headline worth US$50 million to $300 million has come in. The rules above do not apply to it.<?= !empty($st['mid_last']) ? ' Last sent ' . $e($when($st['mid_last']['time'])) . ': ' . (int) $st['mid_last']['count'] . ' new, email ' . $e($st['mid_last']['mail']) . '.' : '' ?></p><?= $ck('mid', 'Send this email') ?><label>Send to<input name="mid_to" value="<?= $e($r['mid_to']) ?>" placeholder="name@example.com, another@example.com"><small>Separate several addresses with commas.</small></label></fieldset>
 <fieldset class="wide"><legend>When to check</legend><div class="three"><label>First check<input type="time" name="t1" required value="<?= $e($r['times'][0]) ?>"></label><label>Second check<input type="time" name="t2" required value="<?= $e($r['times'][1]) ?>"></label><label>Time zone<select name="tz"><?php foreach (DateTimeZone::listIdentifiers() as $z): ?><option<?= $z === $r['tz'] ? ' selected' : '' ?>><?= $e($z) ?></option><?php endforeach ?></select></label></div></fieldset>
 <div class="wide"><button class="key" name="do" value="rules">Save rules</button></div></form>
-<form method="post" class="test"><?= $csrf ?><button name="do" value="test">Send a test email</button> <span class="m">Save your rules first.</span></form>
+<form method="post" class="test"><?= $csrf ?><button name="do" value="test">Send a test email</button> <button name="do" value="testmid">Send a test to the $50M to $300M list</button> <span class="m">Save your rules first.</span></form>
 <?php endif; endif ?>
 </main></body></html>
